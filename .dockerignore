@@ -1,0 +1,8 @@
+__pycache__
+.pytest_cache
+*.zip
+dados/*.db
+dados/chave_claude.txt
+dados/segredo_sessao.txt
+tests
+ferramentas

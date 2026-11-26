@@ -1,0 +1,6 @@
+dados/chave_claude.txt
+dados/*.db
+__pycache__/
+.pytest_cache/
+*.zip
+dados/segredo_sessao.txt

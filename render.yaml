@@ -1,0 +1,25 @@
+# Blueprint do Render: em render.com → New → Blueprint → escolha este repositório.
+services:
+  - type: web
+    name: planos-de-aula
+    runtime: python
+    plan: starter            # o disco persistente exige um plano pago
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /saude
+    disk:
+      name: dados
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: PLANOS_DB
+        value: /var/data/planos.db
+      - key: PLANOS_SENHA        # a senha que você vai digitar no celular
+        sync: false
+      - key: ANTHROPIC_API_KEY   # a chave da API do Claude
+        sync: false
+      - key: PLANOS_SEGREDO
+        generateValue: true

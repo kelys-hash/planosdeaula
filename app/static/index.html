@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus Planos de Aula</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#6c4ab6">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planos">
+<style>
+  :root { --cor: #6c4ab6; --clara: #f3effc; --verde: #2e8b57; --borda: #ddd; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; margin: 0; background: #faf9fd; color: #222; }
+  header { background: var(--cor); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; }
+  nav button { background: transparent; color: #fff; border: 0; padding: 8px 14px; font-size: 15px; cursor: pointer; border-radius: 6px; }
+  nav button.ativo, nav button:hover { background: rgba(255,255,255,.2); }
+  main { padding: 20px; max-width: 1200px; margin: auto; }
+  .aba { display: none; } .aba.ativa { display: block; }
+  .card { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #555; margin: 8px 0 3px; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #ccc; border-radius: 6px; font: inherit; font-size: 14px; }
+  textarea { min-height: 60px; resize: vertical; }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; } .linha > * { flex: 1; min-width: 140px; }
+  button.btn { background: var(--cor); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  button.sec { background: #fff; color: var(--cor); border: 1px solid var(--cor); }
+  button.perigo { background: #fff; color: #b33; border: 1px solid #b33; }
+  .semana { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 900px) { .semana { grid-template-columns: 1fr; } }
+  .dia h3 { margin: 0 0 6px; font-size: 15px; color: var(--cor); }
+  .aviso { background: #fff4e0; color: #8a5a00; font-size: 12px; padding: 4px 6px; border-radius: 5px; margin-bottom: 6px; }
+  .plano-mini { background: var(--clara); border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 13px; }
+  .plano-mini b { display: block; margin-bottom: 3px; }
+  .plano-mini .acoes { margin-top: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .plano-mini .acoes button, .plano-mini .acoes a { font-size: 12px; padding: 3px 7px; border-radius: 5px; border: 1px solid var(--cor); background: #fff; color: var(--cor); text-decoration: none; cursor: pointer; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #e8e2f7; margin: 1px; }
+  .tag.RS { background: #e0f0e6; } .tag.Caxias { background: #fde7d9; }
+  .hab { display: flex; gap: 8px; padding: 6px; border-bottom: 1px solid #eee; font-size: 13px; }
+  .hab:hover { background: var(--clara); }
+  .lista-hab { max-height: 340px; overflow: auto; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+  .escolhidas .tag { font-size: 13px; padding: 3px 8px; cursor: pointer; }
+  .questao { border: 1px dashed #bbb; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
+  .barra { height: 22px; background: #eee; border-radius: 11px; overflow: hidden; }
+  .barra div { height: 100%; background: var(--verde); }
+  .msg { position: fixed; bottom: 20px; right: 20px; background: #333; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; }
+  h2 { color: var(--cor); }
+  small.dica { color: #777; }
+  header .extra { margin-left: auto; display: flex; gap: 6px; }
+  header .extra a { color: #fff; font-size: 13px; text-decoration: none; padding: 6px 10px; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; }
+  @media (max-width: 700px) {
+    header { padding: 10px 12px; gap: 8px; position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 17px; }
+    nav { order: 3; width: 100%; display: flex; overflow-x: auto; gap: 4px; }
+    nav button { white-space: nowrap; padding: 10px 12px; background: rgba(255,255,255,.12); }
+    main { padding: 10px; }
+    .card { padding: 12px; }
+    .linha > * { min-width: 100%; }
+    input, select, textarea { font-size: 16px; padding: 10px; }
+    button.btn { padding: 12px 16px; font-size: 16px; }
+    #btn-ia, #form-plano > p .btn { width: 100%; }
+    .plano-mini .acoes button, .plano-mini .acoes a { font-size: 14px; padding: 7px 10px; }
+    .lista-hab { max-height: 55vh; }
+    .hab { padding: 10px 6px; }
+    .hab input { transform: scale(1.4); margin: 4px 8px; }
+    .ligar { width: 100%; }
+    h2 { font-size: 19px; }
+    #titulo-semana { font-size: 17px !important; }
+    .msg { left: 10px; right: 10px; bottom: 10px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Meus Planos de Aula</h1>
+  <nav>
+    <button data-aba="semana" class="ativo">Semana</button>
+    <button data-aba="editor">Novo plano</button>
+    <button data-aba="cobertura">Habilidades trabalhadas</button>
+    <button data-aba="bncc">BNCC</button>
+  </nav>
+  <div class="extra"><a href="/api/backup" title="Baixar cópia de segurança">💾 Backup</a><a href="/logout" id="link-sair">Sair</a></div>
+</header>
+<main>
+
+<!-- ================= SEMANA ================= -->
+<section id="semana" class="aba ativa">
+  <div class="linha" style="align-items:end; margin-bottom:12px">
+    <div style="flex:0"><button class="btn sec" onclick="mudarSemana(-7)">◀</button></div>
+    <div><h2 id="titulo-semana" style="margin:0"></h2></div>
+    <div style="flex:0"><button class="btn sec" onclick="mudarSemana(7)">▶</button></div>
+    <div><label>Turma</label><input id="filtro-turma" placeholder="todas" onchange="carregarSemana()"></div>
+  </div>
+  <div id="grade-semana" class="semana"></div>
+</section>
+
+<!-- ================= EDITOR ================= -->
+<section id="editor" class="aba">
+  <h2 id="titulo-editor">Novo plano de aula</h2>
+  <div class="card">
+    <div class="linha">
+      <div><label>Data</label><input type="date" id="p-data"></div>
+      <div><label>Turma</label><input id="p-turma" placeholder="ex.: 2º ano A"></div>
+      <div><label>Ano / etapa</label>
+        <select id="p-ano">
+          <option value="EI01">Ed. Infantil — Bebês</option>
+          <option value="EI02">Ed. Infantil — Crianças bem pequenas</option>
+          <option value="EI03">Ed. Infantil — Crianças pequenas (Pré)</option>
+          <option value="1">1º ano</option><option value="2">2º ano</option><option value="3" selected>3º ano</option>
+          <option value="4">4º ano</option><option value="5">5º ano</option>
+        </select></div>
+      <div><label>Componente</label>
+        <select id="p-comp">
+          <option value="LP">Língua Portuguesa</option><option value="MA">Matemática</option>
+          <option value="CI">Ciências</option><option value="HI">História</option><option value="GE">Geografia</option>
+          <option value="AR">Arte</option><option value="EF">Educação Física / Escuta, fala... (EI)</option>
+          <option value="ER">Ensino Religioso</option>
+          <option value="EO">EI: O eu, o outro e o nós</option><option value="CG">EI: Corpo, gestos e movimentos</option>
+          <option value="TS">EI: Traços, sons, cores e formas</option>
+          <option value="ET">EI: Espaços, tempos, quantidades...</option>
+          <option value="">(todos)</option>
+        </select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>1. Escolha as habilidades</b>
+    <div class="linha" style="align-items:end">
+      <div style="flex:3"><label>Buscar palavra</label><input id="busca" placeholder="ex.: sílaba, adição, animais, família..." onkeydown="if(event.key==='Enter')buscar()"></div>
+      <div><label>Documento</label><select id="busca-origem"><option value="">Todos</option><option>BNCC</option><option>RS</option><option value="Caxias">Caxias do Sul</option></select></div>
+      <div style="flex:0"><button class="btn" onclick="buscar()">Buscar</button></div>
+    </div>
+    <div class="escolhidas" id="escolhidas" style="margin:8px 0"></div>
+    <div class="lista-hab" id="resultado-busca"><div class="hab"><small class="dica">Escolha o ano e o componente e clique em Buscar.</small></div></div>
+  </div>
+
+  <div class="card">
+    <b>2. Tema da aula</b>
+    <div class="linha">
+      <div style="flex:2"><label>Tema</label><input id="p-tema" placeholder="ex.: Palavras com R"></div>
+      <div style="flex:2"><label>Palavras-chave <small>(separadas por vírgula; vão para o caça-palavras)</small></label><input id="p-palavras" placeholder="rato, carro, porta"></div>
+      <div><label>Duração (min)</label><input type="number" id="p-duracao" value="60"></div>
+    </div>
+    <label>Orientações para o Claude <small>(opcional: como é a turma, o que você quer, materiais disponíveis…)</small></label>
+    <textarea id="p-orientacoes" placeholder="ex.: turma agitada, gosta de jogos; 2 alunos ainda não alfabetizados; quero usar a horta da escola"></textarea>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn" id="btn-ia" onclick="gerarComClaude()">🤖 Gerar aula com o Claude</button>
+      <button class="btn sec" onclick="gerarEsboco()">✨ Sugestão rápida (sem IA)</button>
+      <small class="dica" id="dica-ia">O Claude cria a aula completa com questões de verdade e gabarito. Depois você ajusta tudo.</small></p>
+  </div>
+
+  <div id="form-plano" style="display:none">
+    <div class="card">
+      <b>3. Plano</b>
+      <label>Título</label><input id="f-titulo">
+      <label>Objetivos <small>(um por linha)</small></label><textarea id="f-objetivos"></textarea>
+    </div>
+    <div class="card">
+      <b>📖 Momento da leitura</b>
+      <div class="linha">
+        <div style="flex:2"><label>Livro / texto</label><input id="f-leitura-texto" placeholder="título e autor"></div>
+        <div style="flex:2"><label>Estratégia</label><input id="f-leitura-estrategia"></div>
+        <div><label>Minutos</label><input type="number" id="f-leitura-min"></div>
+      </div>
+      <label>Como fazer</label><textarea id="f-leitura-desc"></textarea>
+      <label>Texto para ler <small>(quando não for um livro)</small></label><textarea id="f-leitura-original" style="min-height:90px"></textarea>
+      <label>Perguntas <small>(uma por linha)</small></label><textarea id="f-leitura-perg"></textarea>
+    </div>
+    <div class="card">
+      <b>🎲 Dinâmica</b> <button class="btn sec" style="font-size:12px;padding:3px 8px" onclick="outraDinamica()">trocar</button>
+      <div class="linha"><div><label>Nome</label><input id="f-din-nome"></div><div style="flex:0 0 100px"><label>Minutos</label><input type="number" id="f-din-min"></div></div>
+      <label>Como fazer</label><textarea id="f-din-desc"></textarea>
+    </div>
+    <div class="card">
+      <b>🧭 Desenvolvimento</b> <small class="dica">uma etapa por linha: minutos | título | descrição</small>
+      <textarea id="f-desenv" style="min-height:140px"></textarea>
+    </div>
+    <div class="card">
+      <b>✍️ Atividade do quadro (alunos copiam)</b>
+      <label>Enunciado</label><input id="f-quadro-enun">
+      <label>Itens <small>(um por linha)</small></label><textarea id="f-quadro-itens" style="min-height:100px"></textarea>
+      <label><input type="checkbox" id="f-quadro-caixa" style="width:auto"> Mostrar em LETRA DE FORMA MAIÚSCULA</label>
+    </div>
+    <div class="card">
+      <b>🖨️ Atividade para impressão</b>
+      <div class="linha"><div><label>Título da folha</label><input id="f-imp-titulo"></div><div><label>Instruções</label><input id="f-imp-instr"></div></div>
+      <div id="f-questoes" style="margin-top:10px"></div>
+      <button class="btn sec" onclick="addQuestao()">+ questão</button>
+      <label>Gabarito <small>(uma resposta por linha, na ordem das questões; sai numa página separada)</small></label>
+      <textarea id="f-gabarito"></textarea>
+    </div>
+    <div class="card">
+      <div class="linha">
+        <div><label>Recursos <small>(um por linha)</small></label><textarea id="f-recursos"></textarea></div>
+        <div><label>Avaliação</label><textarea id="f-avaliacao"></textarea></div>
+        <div><label>Adaptações / inclusão</label><textarea id="f-adaptacoes"></textarea></div>
+        <div><label>Observações</label><textarea id="f-obs" placeholder="como foi a aula, quem precisa de retomada..."></textarea></div>
+      </div>
+    </div>
+    <p><button class="btn" onclick="salvar()">💾 Salvar plano</button>
+       <button class="btn sec" onclick="novoPlano()">Limpar</button></p>
+  </div>
+</section>
+
+<!-- ================= COBERTURA ================= -->
+<section id="cobertura" class="aba">
+  <h2>Habilidades trabalhadas</h2>
+  <div class="card linha" style="align-items:end">
+    <div><label>Ano / etapa</label><select id="c-ano"></select></div>
+    <div><label>Componente</label><select id="c-comp"></select></div>
+    <div><label>Documento</label><select id="c-origem"><option value="">Todos</option><option>BNCC</option><option>RS</option><option value="Caxias">Caxias do Sul</option></select></div>
+    <div><label>Turma</label><input id="c-turma" placeholder="todas"></div>
+    <div style="flex:0"><button class="btn" onclick="carregarCobertura()">Ver</button></div>
+  </div>
+  <div id="c-resultado"></div>
+</section>
+
+<!-- ================= BNCC ================= -->
+<section id="bncc" class="aba">
+  <h2>Habilidades cadastradas</h2>
+  <div class="card" id="resumo-bncc"></div>
+  <div class="card">
+    <b>Acrescentar habilidades</b>
+    <p><small class="dica">Cole aqui o texto copiado do documento (BNCC, Referencial Gaúcho, Caxias ou da sua escola).
+      Cada habilidade precisa começar pelo código, ex.: <code>(EF01LP01) Reconhecer que...</code> ou <code>EF01CI02CX01 Reconhecer...</code></small></p>
+    <textarea id="texto-bncc" style="min-height:160px"></textarea>
+    <p><button class="btn" onclick="importarTexto()">Importar</button></p>
+  </div>
+</section>
+</main>
+<div class="msg" id="msg"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = async (url, opt = {}) => {
+  const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opt });
+  if (r.status === 401) { location.href = "/login"; throw new Error("Faça login novamente."); }
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.detail ? JSON.stringify(e.detail) : r.statusText); }
+  return r.status === 204 ? null : r.json();
+};
+const aviso = t => { const m = $("msg"); m.textContent = t; m.style.display = "block"; setTimeout(() => m.style.display = "none", 3000); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const linhas = s => s.split("\n").map(x => x.trim()).filter(Boolean);
+const hoje = () => new Date().toISOString().slice(0, 10);
+const origemTag = o => `<span class="tag ${o.split(" ")[0]}">${esc(o)}</span>`;
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => abrirAba(b.dataset.aba));
+function abrirAba(id) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("ativo", x.dataset.aba === id));
+  document.querySelectorAll(".aba").forEach(x => x.classList.toggle("ativa", x.id === id));
+  if (id === "semana") carregarSemana();
+  if (id === "bncc") carregarResumo();
+}
+
+// ---------- semana ----------
+let diaRef = hoje();
+function mudarSemana(d) { const x = new Date(diaRef + "T12:00"); x.setDate(x.getDate() + d); diaRef = x.toISOString().slice(0, 10); carregarSemana(); }
+const br = d => d.split("-").reverse().join("/");
+async function carregarSemana() {
+  const t = $("filtro-turma").value.trim();
+  const s = await api(`/api/semana?dia=${diaRef}` + (t ? `&turma=${encodeURIComponent(t)}` : ""));
+  $("titulo-semana").textContent = `Semana de ${br(s.inicio)} a ${br(s.fim)}`;
+  $("grade-semana").innerHTML = s.dias.map(d => `
+    <div class="card dia"><h3>${d.dia} ${br(d.data).slice(0, 5)}</h3>
+      ${d.planos.length && !d.tem_leitura ? '<div class="aviso">⚠️ sem momento de leitura</div>' : ""}
+      ${d.planos.map(p => `<div class="plano-mini"><b>${esc(p.titulo)}</b>
+          ${esc(p.turma)} · ${esc(p.componente)}<br>${p.habilidades.map(h => `<span class="tag">${h}</span>`).join("")}
+          ${p.leitura?.texto ? `<br>📖 ${esc(p.leitura.texto)}` : ""}
+          <div class="acoes"><button onclick="editar(${p.id})">editar</button>
+            <a href="/api/planos/${p.id}/quadro" target="_blank">quadro</a>
+            <a href="/api/planos/${p.id}/impressao" target="_blank">folha</a>
+            <a href="/api/planos/${p.id}/impressao?gabarito=true" target="_blank">gabarito</a>
+            <button onclick="duplicar(${p.id})">copiar</button>
+            <button onclick="excluir(${p.id})">excluir</button></div></div>`).join("")}
+      <button class="btn sec" style="width:100%;font-size:12px" onclick="novoPlano('${d.data}')">+ plano</button>
+    </div>`).join("");
+}
+async function duplicar(id) {
+  const d = prompt("Copiar para qual data? (AAAA-MM-DD)", diaRef); if (!d) return;
+  await api(`/api/planos/${id}/duplicar`, { method: "POST", body: JSON.stringify({ data: d }) }); aviso("Plano copiado!"); carregarSemana();
+}
+async function excluir(id) { if (!confirm("Excluir este plano?")) return; await api(`/api/planos/${id}`, { method: "DELETE" }); carregarSemana(); }
+
+// ---------- editor ----------
+let planoAtual = null, escolhidas = [];
+function novoPlano(data) {
+  planoAtual = null; escolhidas = []; desenharEscolhidas();
+  $("p-data").value = data || hoje(); $("titulo-editor").textContent = "Novo plano de aula";
+  $("form-plano").style.display = "none"; abrirAba("editor");
+}
+function desenharEscolhidas() {
+  $("escolhidas").innerHTML = escolhidas.length
+    ? "Escolhidas: " + escolhidas.map(c => `<span class="tag" title="clique para remover" onclick="alternar('${c}')">${c} ✕</span>`).join("")
+    : '<small class="dica">Nenhuma habilidade escolhida ainda.</small>';
+}
+function alternar(c) { escolhidas = escolhidas.includes(c) ? escolhidas.filter(x => x !== c) : [...escolhidas, c]; desenharEscolhidas(); buscarMarcar(); }
+function buscarMarcar() { document.querySelectorAll("#resultado-busca input").forEach(i => i.checked = escolhidas.includes(i.value)); }
+async function buscar() {
+  const p = new URLSearchParams({ ano: $("p-ano").value, limite: 300 });
+  if ($("p-comp").value) p.set("componente", $("p-comp").value);
+  if ($("busca").value.trim()) p.set("q", $("busca").value.trim());
+  if ($("busca-origem").value) p.set("origem", $("busca-origem").value);
+  const hs = await api("/api/habilidades?" + p);
+  $("resultado-busca").innerHTML = hs.length ? hs.map(h => `
+    <label class="hab" style="font-weight:normal;margin:0;color:#222"><input type="checkbox" style="width:auto" value="${h.codigo}" onchange="alternar('${h.codigo}')">
+      <div><b>${h.codigo}</b> ${origemTag(h.origem)}<br>${esc(h.descricao)}</div></label>`).join("")
+    : '<div class="hab">Nada encontrado.</div>';
+  buscarMarcar();
+}
+async function gerarEsboco() {
+  if (!escolhidas.length) return aviso("Escolha pelo menos uma habilidade.");
+  if (!$("p-turma").value.trim()) return aviso("Preencha a turma.");
+  try {
+    const p = await api("/api/planos/esboco", { method: "POST", body: JSON.stringify({
+      habilidades: escolhidas, data: $("p-data").value, turma: $("p-turma").value.trim(), ano_escolar: $("p-ano").value,
+      tema: $("p-tema").value.trim(), palavras_chave: $("p-palavras").value.split(",").map(x => x.trim()).filter(Boolean),
+      duracao_min: +$("p-duracao").value || 60 }) });
+    preencher({ ...p, id: planoAtual?.id });
+  } catch (e) { aviso("Erro: " + e.message); }
+}
+let gerandoIA = false;
+async function gerarComClaude() {
+  if (gerandoIA) return;
+  if (!escolhidas.length) return aviso("Escolha pelo menos uma habilidade.");
+  if (!$("p-turma").value.trim()) return aviso("Preencha a turma.");
+  gerandoIA = true; const b = $("btn-ia"), txt = b.textContent;
+  b.textContent = "⏳ O Claude está planejando… (até 2 min)"; b.disabled = true;
+  try {
+    const t = await api("/api/ia/tarefas", { method: "POST", body: JSON.stringify({
+      habilidades: escolhidas, data: $("p-data").value, turma: $("p-turma").value.trim(), ano_escolar: $("p-ano").value,
+      tema: $("p-tema").value.trim(), palavras_chave: $("p-palavras").value.split(",").map(x => x.trim()).filter(Boolean),
+      duracao_min: +$("p-duracao").value || 60, orientacoes: $("p-orientacoes").value.trim() }) });
+    let r;
+    do {
+      await new Promise(ok => setTimeout(ok, 3000));
+      r = await api(`/api/ia/tarefas/${t.id}`);
+      b.textContent = `⏳ O Claude está planejando… ${r.segundos}s`;
+    } while (r.estado === "rodando");
+    if (r.estado === "erro") throw new Error(r.erro);
+    const p = r.plano;
+    preencher({ ...p, id: planoAtual?.id }); aviso("Aula criada pelo Claude! Revise e salve. ✅");
+    $("form-plano").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { aviso("Erro: " + e.message); }
+  finally { gerandoIA = false; b.textContent = txt; b.disabled = false; }
+}
+async function verificarIA() {
+  const s = await api("/api/ia/status").catch(() => ({ disponivel: false }));
+  if (!s.disponivel) { $("btn-ia").disabled = true; $("btn-ia").style.opacity = .5;
+    $("dica-ia").textContent = "Para usar o Claude, ligue o sistema com a sua chave da API (veja o README)."; }
+}
+async function outraDinamica() {
+  const sigla = $("p-ano").value.startsWith("EI") ? "EI" : $("p-comp").value || "LP";
+  const lista = await api("/api/sugestoes/dinamicas?componente=" + sigla);
+  const atual = $("f-din-nome").value, op = lista.filter(d => d.nome !== atual);
+  const d = op[Math.floor(Math.random() * op.length)]; if (!d) return;
+  $("f-din-nome").value = d.nome; $("f-din-min").value = d.minutos; $("f-din-desc").value = d.descricao;
+}
+
+function preencher(p) {
+  planoAtual = p;
+  $("p-data").value = p.data; $("p-turma").value = p.turma; $("p-ano").value = p.ano_escolar; $("p-tema").value = p.tema || "";
+  $("p-palavras").value = (p.palavras_chave || []).join(", "); $("p-duracao").value = p.duracao_min || 60;
+  escolhidas = [...p.habilidades]; desenharEscolhidas();
+  $("f-titulo").value = p.titulo; $("f-objetivos").value = (p.objetivos || []).join("\n");
+  const l = p.leitura || {};
+  $("f-leitura-texto").value = l.texto || ""; $("f-leitura-estrategia").value = l.estrategia || "";
+  $("f-leitura-min").value = l.minutos || ""; $("f-leitura-desc").value = l.descricao || ""; $("f-leitura-original").value = l.texto_original || ""; $("f-leitura-perg").value = (l.perguntas || []).join("\n");
+  const d = p.dinamica || {};
+  $("f-din-nome").value = d.nome || ""; $("f-din-min").value = d.minutos || ""; $("f-din-desc").value = d.descricao || "";
+  $("f-desenv").value = (p.desenvolvimento || []).map(e => `${e.minutos} | ${e.titulo} | ${e.descricao}`).join("\n");
+  const q = p.atividade_quadro || {};
+  $("f-quadro-enun").value = q.enunciado || ""; $("f-quadro-itens").value = (q.itens || []).join("\n"); $("f-quadro-caixa").checked = !!q.caixa_alta;
+  const im = p.atividade_impressao || {};
+  $("f-imp-titulo").value = im.titulo || ""; $("f-imp-instr").value = im.instrucoes || "";
+  $("f-questoes").innerHTML = ""; (im.questoes || []).forEach(addQuestao);
+  $("f-recursos").value = (p.recursos || []).join("\n"); $("f-avaliacao").value = p.avaliacao || ""; $("f-obs").value = p.observacoes || "";
+  $("f-gabarito").value = (p.gabarito || []).join("\n"); $("f-adaptacoes").value = p.adaptacoes || "";
+  $("form-plano").style.display = "block";
+  $("titulo-editor").textContent = p.id ? `Editando plano #${p.id}` : "Novo plano de aula";
+}
+
+const TIPOS = { linhas: "Resposta com linhas", desenho: "Espaço para desenho", multipla_escolha: "Múltipla escolha",
+  verdadeiro_falso: "Verdadeiro ou falso", completar: "Completar", contas: "Contas", ligar: "Ligar colunas", caca_palavras: "Caça-palavras" };
+function addQuestao(q = { tipo: "linhas", enunciado: "", linhas: 3 }) {
+  const div = document.createElement("div"); div.className = "questao";
+  const itens = q.itens || q.opcoes || q.palavras || q.coluna_a || [];
+  div.innerHTML = `<div class="linha">
+      <div><select class="q-tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}" ${k === q.tipo ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <div style="flex:3"><input class="q-enun" placeholder="enunciado" value="${esc(q.enunciado)}"></div>
+      <div style="flex:0"><button class="btn perigo" onclick="this.closest('.questao').remove()">✕</button></div></div>
+    <div class="linha"><div><label>Itens / opções / palavras (um por linha) — ou nº de linhas</label><textarea class="q-itens">${esc(q.tipo === "linhas" ? (q.linhas || 3) : itens.join("\n"))}</textarea></div>
+      <div class="q-b-box"><label>Coluna B (só para "ligar")</label><textarea class="q-b">${esc((q.coluna_b || []).join("\n"))}</textarea></div></div>`;
+  $("f-questoes").appendChild(div);
+}
+function lerQuestoes() {
+  return [...document.querySelectorAll("#f-questoes .questao")].map(d => {
+    const tipo = d.querySelector(".q-tipo").value, enunciado = d.querySelector(".q-enun").value, it = linhas(d.querySelector(".q-itens").value);
+    const q = { tipo, enunciado };
+    if (tipo === "linhas") q.linhas = parseInt(it[0]) || 3;
+    else if (tipo === "multipla_escolha") q.opcoes = it;
+    else if (tipo === "caca_palavras") q.palavras = it;
+    else if (tipo === "ligar") { q.coluna_a = it; q.coluna_b = linhas(d.querySelector(".q-b").value); }
+    else if (tipo !== "desenho") q.itens = it;
+    return q;
+  });
+}
+async function salvar() {
+  const p = {
+    ...(planoAtual || {}),
+    data: $("p-data").value, turma: $("p-turma").value.trim(), ano_escolar: $("p-ano").value,
+    componente: planoAtual?.componente || $("p-comp").selectedOptions[0].text, titulo: $("f-titulo").value.trim() || "Plano de aula",
+    tema: $("p-tema").value.trim(), duracao_min: +$("p-duracao").value || 60, habilidades: escolhidas,
+    palavras_chave: $("p-palavras").value.split(",").map(x => x.trim()).filter(Boolean),
+    objetivos: linhas($("f-objetivos").value),
+    leitura: { texto: $("f-leitura-texto").value, estrategia: $("f-leitura-estrategia").value, minutos: +$("f-leitura-min").value || 0,
+               descricao: $("f-leitura-desc").value, texto_original: $("f-leitura-original").value, perguntas: linhas($("f-leitura-perg").value) },
+    dinamica: { ...(planoAtual?.dinamica || {}), nome: $("f-din-nome").value, minutos: +$("f-din-min").value || 0, descricao: $("f-din-desc").value },
+    desenvolvimento: linhas($("f-desenv").value).map(l => { const [m, t, ...d] = l.split("|"); return { minutos: parseInt(m) || 0, titulo: (t || "").trim(), descricao: d.join("|").trim() }; }),
+    atividade_quadro: { enunciado: $("f-quadro-enun").value, itens: linhas($("f-quadro-itens").value), caixa_alta: $("f-quadro-caixa").checked },
+    atividade_impressao: { titulo: $("f-imp-titulo").value, instrucoes: $("f-imp-instr").value, questoes: lerQuestoes() },
+    recursos: linhas($("f-recursos").value), avaliacao: $("f-avaliacao").value, observacoes: $("f-obs").value,
+    gabarito: linhas($("f-gabarito").value), adaptacoes: $("f-adaptacoes").value,
+  };
+  ["habilidades_detalhe", "criado_em", "alterado_em"].forEach(k => delete p[k]);
+  try {
+    const r = p.id ? await api(`/api/planos/${p.id}`, { method: "PUT", body: JSON.stringify(p) })
+                   : await api("/api/planos", { method: "POST", body: JSON.stringify(p) });
+    planoAtual = r; $("titulo-editor").textContent = `Editando plano #${r.id}`;
+    aviso("Plano salvo! ✅"); diaRef = r.data;
+  } catch (e) { aviso("Erro: " + e.message); }
+}
+async function editar(id) { const p = await api(`/api/planos/${id}`); abrirAba("editor"); preencher(p); }
+
+// ---------- cobertura ----------
+$("c-ano").innerHTML = $("p-ano").innerHTML; $("c-comp").innerHTML = $("p-comp").innerHTML;
+async function carregarCobertura() {
+  const p = new URLSearchParams({ ano: $("c-ano").value });
+  if ($("c-comp").value) p.set("componente", $("c-comp").value);
+  if ($("c-origem").value) p.set("origem", $("c-origem").value);
+  if ($("c-turma").value.trim()) p.set("turma", $("c-turma").value.trim());
+  const c = await api("/api/relatorios/cobertura?" + p);
+  const item = h => `<div class="hab"><div><b>${h.codigo}</b> ${origemTag(h.origem)} ${h.vezes ? `<span class="tag">${h.vezes}x</span>` : ""}<br>${esc(h.descricao)}</div></div>`;
+  $("c-resultado").innerHTML = `<div class="card"><b>${c.trabalhadas} de ${c.total} habilidades (${c.percentual}%)</b>
+      <div class="barra"><div style="width:${c.percentual}%"></div></div></div>
+    <div class="linha"><div class="card"><b>✅ Já trabalhadas</b><div class="lista-hab">${c.lista_trabalhadas.map(item).join("") || '<div class="hab">nenhuma ainda</div>'}</div></div>
+      <div class="card"><b>⏳ Ainda faltam</b><div class="lista-hab">${c.lista_faltam.map(item).join("")}</div></div></div>`;
+}
+
+// ---------- bncc ----------
+async function carregarResumo() {
+  const r = await api("/api/habilidades/resumo");
+  const total = r.reduce((s, x) => s + x.n, 0);
+  $("resumo-bncc").innerHTML = `<b>${total} habilidades cadastradas</b><table style="width:100%;font-size:13px;margin-top:8px">
+    <tr><th align="left">Etapa</th><th align="left">Componente / campo</th><th align="left">Documento</th><th align="right">Qtd.</th></tr>
+    ${r.map(x => `<tr><td>${x.etapa === "EI" ? "Ed. Infantil" : "Fundamental"}</td><td>${esc(x.componente)}</td><td>${origemTag(x.origem)}</td><td align="right">${x.n}</td></tr>`).join("")}</table>`;
+}
+async function importarTexto() {
+  try {
+    const r = await api("/api/bncc/importar-texto", { method: "POST", body: JSON.stringify({ texto: $("texto-bncc").value }) });
+    aviso(`${r.lidas} habilidades lidas, ${r.gravadas} gravadas.`); $("texto-bncc").value = ""; carregarResumo();
+  } catch (e) { aviso("Erro: " + e.message); }
+}
+
+$("p-data").value = hoje();
+desenharEscolhidas();
+carregarSemana();
+verificarIA();
+</script>
+</body>
+</html>
